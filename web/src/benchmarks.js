@@ -35,6 +35,40 @@ async function linkedProfile(req, env) {
   return pc ? pc.profile_id : null;
 }
 
+// Public website profiles with enough synced matches, one row per profile. Cached because it reads every match.
+const PUBLIC_TTL_S = 600;
+let memo = null;
+async function publicProfiles(env) {
+  const now = Date.now();
+  if (memo && now - memo.at < PUBLIC_TTL_S * 1000) return memo.rows;
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const ck = new Request('https://cache.chestcounter.internal/benchmarks-public-v1');
+  if (cache) {
+    try {
+      const hit = await cache.match(ck);
+      if (hit) { const rows = await hit.json(); memo = { at: now, rows }; return rows; }
+    } catch { /* fall through to the database */ }
+  }
+  const { results } = await env.DB.prepare(`SELECT m.profile_id AS id,
+      SUM(m.opened+m.destroyed) AS total,
+      CASE WHEN COUNT(e.mates)=COUNT(*) THEN SUM(e.mates) END AS mates,
+      AVG(m.opened+m.destroyed) AS avg,
+      CASE WHEN COUNT(e.mates)=COUNT(*) THEN AVG(m.opened+m.destroyed+e.mates) END AS avg_all,
+      MAX(m.opened+m.destroyed) AS best,
+      CASE WHEN COUNT(e.mates)=COUNT(*) THEN MAX(m.opened+m.destroyed+e.mates) END AS best_all,
+      CASE WHEN SUM(e.duration_s)>0 THEN SUM(CASE WHEN e.duration_s>0 THEN m.opened+m.destroyed END)*60.0/SUM(e.duration_s) END AS pm,
+      CASE WHEN SUM(CASE WHEN e.mates IS NOT NULL THEN e.duration_s END)>0 THEN SUM(CASE WHEN e.duration_s>0 AND e.mates IS NOT NULL THEN m.opened+m.destroyed+e.mates END)*60.0/SUM(CASE WHEN e.mates IS NOT NULL THEN e.duration_s END) END AS pm_all
+    FROM matches m JOIN profiles p ON p.id=m.profile_id
+    LEFT JOIN match_extras e ON e.profile_id=m.profile_id AND e.session_id=m.session_id
+    WHERE p.is_private=0
+    GROUP BY m.profile_id HAVING COUNT(*)>=${MIN_MATCHES}`).all();
+  memo = { at: now, rows: results };
+  if (cache) {
+    try { await cache.put(ck, new Response(JSON.stringify(results), { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${PUBLIC_TTL_S}` } })); } catch { /* cache is optional */ }
+  }
+  return results;
+}
+
 export async function handleBenchmarks(req, env, url) {
   if (url.pathname !== '/api/benchmarks') return null;
   if (req.method !== 'POST' && req.method !== 'DELETE') return J({ error: 'Not found' }, 404);
@@ -67,24 +101,20 @@ export async function handleBenchmarks(req, env, url) {
   // Population: app rankings from the last 180 days, plus public website profiles with synced matches that the app
   // has not reported yet. Their teammate figures count once every match has them (synced by app 2.4.3+), and their
   // per-minute figures use the matches whose length is known.
-  const counts = METRICS.map(k => `COUNT(${COLUMNS[k]}) AS n_${k}, COALESCE(SUM(${COLUMNS[k]} > ?),0) AS g_${k}`).join(',');
-  const sql = `WITH pop AS (
-      SELECT total,mates,avg,avg_all,best,best_all,pm,pm_all FROM benchmarks WHERE matches>=${MIN_MATCHES} AND julianday(updated_at)>julianday('now','-180 days')
-      UNION ALL
-      SELECT SUM(m.opened+m.destroyed),
-          CASE WHEN COUNT(e.mates)=COUNT(*) THEN SUM(e.mates) END,
-          AVG(m.opened+m.destroyed),
-          CASE WHEN COUNT(e.mates)=COUNT(*) THEN AVG(m.opened+m.destroyed+e.mates) END,
-          MAX(m.opened+m.destroyed),
-          CASE WHEN COUNT(e.mates)=COUNT(*) THEN MAX(m.opened+m.destroyed+e.mates) END,
-          CASE WHEN SUM(e.duration_s)>0 THEN SUM(CASE WHEN e.duration_s>0 THEN m.opened+m.destroyed END)*60.0/SUM(e.duration_s) END,
-          CASE WHEN SUM(CASE WHEN e.mates IS NOT NULL THEN e.duration_s END)>0 THEN SUM(CASE WHEN e.duration_s>0 AND e.mates IS NOT NULL THEN m.opened+m.destroyed+e.mates END)*60.0/SUM(CASE WHEN e.mates IS NOT NULL THEN e.duration_s END) END
-        FROM matches m JOIN profiles p ON p.id=m.profile_id
-        LEFT JOIN match_extras e ON e.profile_id=m.profile_id AND e.session_id=m.session_id
-        WHERE p.is_private=0 AND NOT EXISTS (SELECT 1 FROM benchmarks b WHERE b.key='p:'||m.profile_id)
-        GROUP BY m.profile_id HAVING COUNT(*)>=${MIN_MATCHES}
-    ) SELECT ${counts} FROM pop`;
-  const row = await env.DB.prepare(sql).bind(...METRICS.map(k => v[k] ?? -1)).first();
+  // The public-profile part scans every synced match, so it is cached for a few minutes instead of running on every upload.
+  const [own, pub] = await Promise.all([
+    env.DB.prepare(`SELECT key,${METRICS.map(k => COLUMNS[k]).join(',')},(matches>=${MIN_MATCHES} AND julianday(updated_at)>julianday('now','-180 days')) AS recent FROM benchmarks`).all(),
+    publicProfiles(env),
+  ]);
+  const reported = new Set(own.results.map(r => r.key));
+  const pop = own.results.filter(r => r.recent).concat(pub.filter(r => !reported.has('p:' + r.id)));
+  const row = {};
+  for (const k of METRICS) {
+    const col = COLUMNS[k];
+    let n = 0, g = 0;
+    for (const r of pop) { const x = r[col]; if (x === null || x === undefined) continue; n++; if (x > (v[k] ?? -1)) g++; }
+    row['n_' + k] = n; row['g_' + k] = g;
+  }
   const top = {}, players = {};
   for (const k of METRICS) {
     if (v[k] === null) continue;
