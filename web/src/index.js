@@ -35,7 +35,7 @@ function alternates(origin, path) {
  return LANGS.map(l => link(l, l === 'en' ? page : '/' + l + page)).join('') + link('x-default', page);
 }
 const PUBLIC_API=new Set(['/api/leaderboard','/api/community','/api/treasure-hours']);
-const PUBLIC_TTL=3600;
+const PUBLIC_TTL=300;
 const FILLING=new WeakSet();
 const handler = {
  async fetch(req,env){
@@ -52,7 +52,7 @@ const handler = {
    const guess=guessLanguage(req);
    if(guess!=='en')return new Response(null,{status:302,headers:{location:'/'+guess+(url.pathname==='/index.html'?'/':url.pathname)+url.search,'cache-control':'no-store',vary:'Cookie, Accept-Language'}});
   }
-  // Public totals reread every match, so they are shared from the edge cache for an hour
+  // Public totals reread every match, so they are shared from the edge cache for 5 minutes
   // to stay within the database's daily read limit.
   if(req.method==='GET'&&PUBLIC_API.has(url.pathname)&&!FILLING.has(req)&&typeof caches!=='undefined'){
    const key=new Request('https://cache.chestcounter.internal'+url.pathname+'?'+[...url.searchParams].filter(([k])=>k==='sort').map(([k,v])=>k+'='+v).join('&'));
