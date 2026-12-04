@@ -39,10 +39,12 @@ public sealed record JackpotOdds(int GoldLeft, int GoldTotal, bool PirateFound, 
             gold = TreasureHours.Boost(live, "gold-outfit");
             shop = TreasureHours.Boost(live, "pirate-shop-access");
         }
-        else if (TreasureHours.AnnouncedBoosts(new DateTime(2026, 11, 28, 19, 0, 0, DateTimeKind.Utc)) is { } announced)
+        else
         {
-            gold = announced.Gold;
-            shop = announced.Shop;
+            // Not in a Treasure Hour: show the next announced one (tonight's bonus hour, then the final one).
+            var next = TreasureHours.NextAnnounced(now);
+            gold = next.Gold;
+            shop = next.Shop;
         }
 
         var pirate = pirateFound ? 0 : 1 / PirateDen;

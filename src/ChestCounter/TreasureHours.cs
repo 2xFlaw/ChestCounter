@@ -68,7 +68,26 @@ public static class TreasureHours
         // Vehicle & Decal 1 in 781 (10x), Pirate Shop Access 1 in 91,667 (1.5x).
         [new DateTime(2026, 11, 28, 19, 0, 0, DateTimeKind.Utc)] = (15, 1.5, 10),
         [new DateTime(2026, 11, 29, 2, 0, 0, DateTimeKind.Utc)] = (15, 1.5, 10),
+        // Golden Week finale (Epic, Dec 4). Bonus Treasure Hour, Dec 4 23:00 to Dec 5 02:00 UTC: Gold Outfit 30x
+        // (1 in 52,083 each), Pirate Shop 3x (1 in 45,833), vehicles not boosted.
+        [new DateTime(2026, 12, 4, 23, 0, 0, DateTimeKind.Utc)] = (30, 3, 1),
+        // Final Treasure Hour, Dec 5 16:20 to 18:20 UTC: Gold Outfit 20x, Pirate Shop 10x (1 in 13,750), Vehicle 10x.
+        [new DateTime(2026, 12, 5, 16, 20, 0, DateTimeKind.Utc)] = (20, 10, 10),
     };
+
+    /// <summary>Announced Treasure Hours that are added to every odds file, so older files pick them up.</summary>
+    public static readonly (DateTime Start, DateTime End)[] BuiltInWindows =
+    {
+        (new DateTime(2026, 12, 4, 23, 0, 0, DateTimeKind.Utc), new DateTime(2026, 12, 5, 2, 0, 0, DateTimeKind.Utc)),
+        (new DateTime(2026, 12, 5, 16, 20, 0, DateTimeKind.Utc), new DateTime(2026, 12, 5, 18, 20, 0, DateTimeKind.Utc)),
+    };
+
+    /// <summary>Boosts of the live Treasure Hour, otherwise of the next announced one (the last one once all are over).</summary>
+    public static (double Gold, double Shop, double Vehicle) NextAnnounced(DateTime now)
+    {
+        var next = Announced.Keys.Where(k => k > now).OrderBy(k => k).FirstOrDefault();
+        return next == default ? Announced[Announced.Keys.Max()] : Announced[next];
+    }
 
     public static (double Gold, double Shop, double Vehicle)? AnnouncedBoosts(DateTime startUtc) =>
         Announced.TryGetValue(startUtc.ToUniversalTime(), out var b) ? b : null;

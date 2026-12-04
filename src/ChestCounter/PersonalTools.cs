@@ -36,8 +36,17 @@ public sealed class TreasureWindow
     public double Shop { get => TreasureHours.AnnouncedBoosts(StartUtc)?.Shop ?? _shop; set => _shop = value; }
     public double Vehicle { get => TreasureHours.AnnouncedBoosts(StartUtc)?.Vehicle ?? _vehicle; set => _vehicle = value; }
 }
-public sealed class PersonalOdds
+public sealed class PersonalOdds : System.Text.Json.Serialization.IJsonOnDeserialized
 {
+    // Adds announced Treasure Hours missing from an older file (see TreasureHours.BuiltInWindows).
+    public void OnDeserialized() => AddBuiltIn();
+    private void AddBuiltIn()
+    {
+        Windows ??= new();
+        foreach (var (start, end) in TreasureHours.BuiltInWindows)
+            if (!Windows.Any(w => w.StartUtc.ToUniversalTime() == start)) Windows.Add(new() { StartUtc = start, EndUtc = end });
+        Windows.Sort((a, b) => a.StartUtc.CompareTo(b.StartUtc));
+    }
     public string Source { get; set; } = "https://fortnite.bot/treasure";
     public DateTime CapturedUtc { get; set; } = new(2026,11,14,1,34,0,DateTimeKind.Utc);
     public string Status { get; set; } = "Dated snapshot. Event times are entered by you and the rates are checked against the source. Nothing is fetched automatically.";
@@ -52,6 +61,7 @@ public sealed class PersonalOdds
             start = new DateTime(2026,11,day+1,2,0,0,DateTimeKind.Utc);
             x.Windows.Add(new() { StartUtc=start, EndUtc=start.AddHours(2) });
         }
+        x.AddBuiltIn();
         return x;
     }
 }
