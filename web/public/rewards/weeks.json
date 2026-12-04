@@ -115,12 +115,12 @@
     },
     {
      "slot": "pickaxe-back-bling",
-     "name": "Rogue Wave and Tidewalker",
+     "name": "Solid Gold High Tide and Wavecutter",
      "image": "w4-pickaxe.png"
     },
     {
      "slot": "jam-track",
-     "name": "Sea Shanty",
+     "name": "Wellerman",
      "image": "w4-jam.png"
     },
     {
@@ -141,23 +141,23 @@
     },
     {
      "slot": "vehicle-decal",
-     "name": "Gold G-Wagon v2",
-     "image": "soon-vehicle.png"
+     "name": "Gold G-Wagon (Sleek)",
+     "image": "w5-car.png"
     },
     {
      "slot": "pickaxe-back-bling",
-     "name": "Roasted Meat",
+     "name": "Solid Gold Roasted Meat",
      "image": "w5-pickaxe.png"
     },
     {
      "slot": "jam-track",
-     "name": "I Follow Rivers",
-     "image": "soon-jam.png"
+     "name": "I Follow Rivers (The Magician Remix)",
+     "image": "w5-jam.png"
     },
     {
      "slot": "loading-screen",
      "name": "Jones and the Straw Hats",
-     "image": "soon-loading.png"
+     "image": "w5-loading.png"
     }
    ]
   }
