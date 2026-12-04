@@ -52,6 +52,8 @@ internal static class EnglishText
         ["Parsing {0} - please wait"] = "Reading {0}, please wait…",
         ["Personal source build\nOriginal parser retained"] = "Personal build\nOriginal replay parser",
         ["Pirate shop"] = "Pirate Shop",
+        ["Gold outfit"] = "Gold Outfit",
+        ["Vehicle & decal"] = "Vehicle & Decal",
         ["Settings → Game → Replays → Record Replays. Without it, Fortnite saves no replays and there is nothing to count."] = "Settings → Game → Replays → Record Replays. Without it, Fortnite doesn't save replays, so there's nothing to count.",
         ["Squad data: enable teammate tracking in Settings. Counts are limited to replay visibility."] = "Squad data: turn on teammate tracking in Settings. Counts only include what your replay can see.",
         ["TREASURE HOUR LIVE - ends in {0:00}:{1:00}:{2:00}"] = "TREASURE HOUR LIVE  ·  ends in {0:00}:{1:00}:{2:00}",

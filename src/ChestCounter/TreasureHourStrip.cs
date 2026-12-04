@@ -40,7 +40,10 @@ internal sealed class TreasureHourStrip : UserControl
         }
         preferences=saved;
         Height=66;Margin=Padding.Empty;Padding=new Padding(12,6,12,6);BackColor=Theme.Card;
-        dot.Dock=DockStyle.Left;dot.Width=22;dot.Font=textFont;dot.TextAlign=ContentAlignment.MiddleCenter;dot.Text="●";
+        dot.Dock=DockStyle.Left;dot.Width=22;dot.Font=textFont;dot.Text="";
+        // Drawn as a circle: the app font has no "●" glyph, so text would show an empty box.
+        dot.Paint+=(_,e)=>{e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;const float d=9f;using var b=new SolidBrush(dot.ForeColor);e.Graphics.FillEllipse(b,(dot.Width-d)/2f,(dot.Height-d)/2f,d,d);};
+        dot.ForeColorChanged+=(_,_)=>dot.Invalidate();
         status.Dock=DockStyle.Fill;status.Font=textFont;status.TextAlign=ContentAlignment.MiddleLeft;status.AutoEllipsis=true;status.UseMnemonic=false;
         alerts.Dock=DockStyle.Right;alerts.Width=144;alerts.Font=smallFont;alerts.ForeColor=Theme.Ink;alerts.Text=ToolText.T("Notify at start");alerts.Checked=preferences.Enabled;
         Controls.Add(status);Controls.Add(dot);Controls.Add(alerts);
@@ -51,6 +54,13 @@ internal sealed class TreasureHourStrip : UserControl
     {
         try{string temp=settingsPath+".tmp";File.WriteAllText(temp,JsonSerializer.Serialize(preferences));File.Move(temp,settingsPath,true);return true;}
         catch(Exception ex){ErrorLog.Write("Save Treasure Hour alerts",ex);return false;}
+    }
+    // The announced boosts of the next Treasure Hour, after its start time ("  ·  Gold outfit 30x · Pirate shop 3x").
+    private static string NextBoosts(TreasureWindow window)
+    {
+        if(TreasureHours.IsUnconfirmed(window))return "";
+        var b=BoostText(window);
+        return b.Length==0?"":"  \u00b7  "+b.Replace(" | "," \u00b7 ");
     }
     private static string BoostText(TreasureWindow window)
     {
@@ -94,7 +104,7 @@ internal sealed class TreasureHourStrip : UserControl
             var left=live.EndUtc-now;
             text=ToolText.F("TREASURE HOUR LIVE - ends in {0:00}:{1:00}:{2:00}",(int)left.TotalHours,left.Minutes,left.Seconds)+"\n"+(confirmed?BoostText(live):ToolText.T("Boosts unconfirmed - normal odds apply"));
         }
-        else if(next!=null)text=ToolText.F("Next Treasure Hour: {0:ddd dd MMM HH:mm} local",next.StartUtc.ToLocalTime())+"\n"+ToolText.T("Notifications are optional. Uses your local odds schedule.");
+        else if(next!=null)text=ToolText.F("Next Treasure Hour: {0:ddd dd MMM HH:mm} local",next.StartUtc.ToLocalTime())+NextBoosts(next)+"\n"+ToolText.T("Notifications are optional. Uses your local odds schedule.");
         else text=odds==null?ToolText.T("Treasure Hour schedule unavailable")+"\n"+ToolText.T("Check your local 2xflaw-odds.json file."):ToolText.T("No upcoming Treasure Hours")+"\n"+ToolText.T("Notifications are optional. Uses your local odds schedule.");
         // Golden Week (announced): replaces the second line while no Treasure Hour is live.
         if(live==null)

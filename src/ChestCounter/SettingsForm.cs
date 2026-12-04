@@ -63,13 +63,15 @@ public sealed class SettingsForm : Form
             ForeColor = Theme.Ink,
             BackColor = Theme.Bg,
             Location = new Point(Pad - 2, 12),
-            Size = new Size(360, 42),
+            AutoSize = true,
+            MaximumSize = new Size(320, 42),
+            MinimumSize = new Size(0, 42),
             TextAlign = ContentAlignment.MiddleLeft,
             UseMnemonic = false,
         };
         Controls.Add(title);
         Lbl(this, L.F("Versión {0}", "Version {0}", AppInfo.VersionText), 9f, FontStyle.Regular, Theme.Muted,
-            new Point(Pad, 54), new Size(300, 20));
+            new Point(Pad, 54), new Size(240, 20));
 
         var language = AddLanguagePicker(config.Language, new Point(Pad + FullW - 190, 22), new Size(190, 34));
         var online = new PillButton
@@ -87,6 +89,9 @@ public sealed class SettingsForm : Form
             online.Indicator = !string.IsNullOrEmpty(OnlineSync.Load().Token) ? Theme.Mint : null;
         };
         Controls.Add(online);
+        // Keep the header buttons above the title, so a long title can never paint over them.
+        online.BringToFront();
+        language.BringToFront();
 
         // ---- Left column ------------------------------------------------------------------------------------
         var y = 86;

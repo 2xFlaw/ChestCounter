@@ -11,12 +11,12 @@ source=Once(source,"$\"1 in {vm.Den:N0} per chest   \\u00b7   {vm.Chests:N0} che
 source=Once(source,"$\"About {Math.Ceiling(vm.ChestsToHalf):N0} more chests to reach 50%\"","WeeklyChanceMore.F(\"About {0:N0} more chests to reach 50%\", Math.Ceiling(vm.ChestsToHalf))");
 source=Once(source,"$\"If you open {vm.Ahead:N0} more chests: +{ChanceText.Pct(vm.GainNow)} now (Treasure Hour) vs +{ChanceText.Pct(vm.GainNormal)} normally\"","WeeklyChanceMore.F(\"If you open {0:N0} more chests: +{1} now (Treasure Hour) vs +{2} normally\", vm.Ahead, ChanceText.Pct(vm.GainNow), ChanceText.Pct(vm.GainNormal))");
 source=Once(source,"$\"If you open {vm.Ahead:N0} more chests: +{ChanceText.Pct(vm.GainNormal)}\"","WeeklyChanceMore.F(\"If you open {0:N0} more chests: +{1}\", vm.Ahead, ChanceText.Pct(vm.GainNormal))");
-source=Once(source,"Fonts.Track($\"TREASURE HOUR {vm.Boost:0.#}\\u00d7\")","Fonts.Track(WeeklyChanceMore.F(\"TREASURE HOUR {0:0.#}\\u00d7\", vm.Boost))");
+source=Once(source,"Fonts.Track($\"TREASURE HOUR {vm.Boost:0.#}\\u00d7\")","Fonts.Track(WeeklyChanceMore.F(\"TREASURE HOUR {0:0.#}\\u00d7\", vm.Boost * ShownFactor))");
 source=Once(source,"Fonts.Track(\"PRIZE\")","Fonts.Track(WeeklyChanceMore.T(\"PRIZE\"))");
 source=Once(source,"Fonts.Track(\"CHANCE\")","Fonts.Track(WeeklyChanceMore.T(\"CHANCE\"))");
 source=Once(source,"Fonts.Track($\"CUMULATIVE ODDS THIS WEEK  \\u00b7  DASHED = IF YOU OPEN {_ahead:N0} CHESTS\")","Fonts.Track(WeeklyChanceMore.F(\"CUMULATIVE ODDS THIS WEEK  \\u00b7  DASHED = IF YOU OPEN {0:N0} CHESTS\", _ahead))");
 source=Once(source,"$\"1 in {row.Prize.Den:N0} per chest  \\u00b7  can repeat\" : $\"1 in {row.Prize.Den:N0} per chest\"","WeeklyChanceMore.F(\"1 in {0:N0} per chest  \\u00b7  can repeat\", ChanceText.DenPct(row.Prize.Den)) : WeeklyChanceMore.F(\"1 in {0:N0} per chest\", ChanceText.DenPct(row.Prize.Den))");
-source=Once(source,"$\"  \\u00b7  {row.Prize.Boost:0.#}\\u00d7 now\"","WeeklyChanceMore.F(\"  \\u00b7  {0:0.#}\\u00d7 now\", row.Prize.Boost)");
+source=Once(source,"$\"  \\u00b7  {row.Prize.Boost:0.#}\\u00d7 now\"","WeeklyChanceMore.F(\"  \\u00b7  {0:0.#}\\u00d7 now\", WeeklyChanceMore.Shown(row.Prize.Boost, row.Prize.Key))");
 source=Once(source,"Text = \"Weekly chances\";","Text = WeeklyChanceMore.T(\"Weekly chances\");");
 source=Once(source,"Text = \"WEEKLY CHANCES\",","Text = WeeklyChanceMore.T(\"WEEKLY CHANCES\"),");
 source=Once(source,"Text = \"Your odds of having found each prize this week. Click a prize to aim for it.\",","Text = WeeklyChanceMore.T(\"Your odds of having found each prize this week. Click a prize to aim for it.\"),");
@@ -28,7 +28,7 @@ source=Once(source,"$\"TREASURE HOUR LIVE  \\u00b7  ends in {(int)l.TotalHours:0
 source=Once(source,"$\"Next Treasure Hour in {l.Days}d {l.Hours:00}h {l.Minutes:00}m {l.Seconds:00}s\" + (_snap.NextUnknown ? \"  \\u00b7  final, boosts not announced\" : \"\")","WeeklyChanceMore.F(\"Next Treasure Hour in {0}d {1:00}h {2:00}m {3:00}s\", l.Days, l.Hours, l.Minutes, l.Seconds) + (_snap.NextUnknown ? WeeklyChanceMore.T(\"  \\u00b7  final, boosts not announced\") : \"\")");
 source=Once(source,"_hour.Text = \"No more Treasure Hours\";","_hour.Text = WeeklyChanceMore.T(\"No more Treasure Hours\");");
 source=Once(source,"_goal.ShowMessage(\"Everything is ticked as owned. Fresh prizes arrive at the reset.\");","_goal.ShowMessage(WeeklyChanceMore.T(\"Everything is ticked as owned. Fresh prizes arrive at the reset.\"));");
-source=Once(source,"$\"TREASURE HOUR  {goal.Boost:0.#}\\u00d7\"","WeeklyChanceMore.F(\"TREASURE HOUR  {0:0.#}\\u00d7\", goal.Boost)");
+source=Once(source,"$\"TREASURE HOUR  {goal.Boost:0.#}\\u00d7\"","WeeklyChanceMore.F(\"TREASURE HOUR  {0:0.#}\\u00d7\", WeeklyChanceMore.Shown(goal.Boost, goal.Key))");
 int n=source.IndexOf("        _note.Text =\n",StringComparison.Ordinal);
 int e=n<0?-1:source.IndexOf(" : \"\");\n",n,StringComparison.Ordinal);
 if(n<0||e<0||source.IndexOf("        _note.Text =\n",n+1,StringComparison.Ordinal)>=0)throw new InvalidOperationException("Weekly note integration point changed");
