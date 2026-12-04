@@ -174,13 +174,15 @@ export async function initHunt(root) {
   function render() {
     const now = Date.now();
     const cur = weeks.findLast(w => w.s <= now && now < w.s + WEEK_MS) || null;
-    const end = cur ? cur.s + WEEK_MS : null;
+    const weekEnd = cur ? cur.s + WEEK_MS : null;
     const pirate = data.pirate || { name: 'Pirate Shop Token', image: 'pirate-shop-access.png' };
     // Golden Week (Nov 28 14:00 UTC to the Dec 5 end event): every week's rewards can drop again.
     const golden = now >= Date.parse('2026-11-28T14:00:00Z') && now < Date.parse('2026-12-05T19:00:00Z');
+    // During Golden Week the countdown runs to the end event, when every treasure stops dropping (before the reset).
+    const end = golden ? Date.parse('2026-12-05T19:00:00Z') : weekEnd;
     root.innerHTML =
       `<div class='hhead'><div><div class='lbl eyebrow'>Treasure Hunt</div><h2 class='ht'>Weekly rewards</h2>` +
-      `<div class='muted' style='font-size:12.5px;font-weight:700'>${cur ? `<span>${esc(`Week ${cur.week} ends ${day(end)}`)}</span> · <span>Resets in</span> <span class='num hcd'></span>` : '<span>No Treasure Hunt week is live right now.</span>'}</div></div>` +
+      `<div class='muted' style='font-size:12.5px;font-weight:700'>${golden ? `<span>Treasure ends in</span> <span class='num hcd'></span>` : cur ? `<span>${esc(`Week ${cur.week} ends ${day(end)}`)}</span> · <span>Resets in</span> <span class='num hcd'></span>` : '<span>No Treasure Hunt week is live right now.</span>'}</div></div>` +
       `<div class='hcount'><div class='lbl'>Found</div><div class='hbig num'><b>0</b><i>/</i><span class='tot'>0</span></div></div></div>` +
       (golden ? `<div class='hgold'><b>Golden Week</b> <span>Every treasure reward is back, so items from earlier weeks can still drop.</span></div>` : '') +
       `<button type='button' class='pirate${owned(PIRATE) ? ' is-found' : ''}' aria-pressed='${owned(PIRATE)}'><img src='/rewards/${esc(pirate.image)}' alt='' width='50' height='50'><span><span class='pt'>Pirate Shop Token</span><br><span class='ps'>14 days of free item shops - found any week</span></span><span class='pst'>${owned(PIRATE) ? 'Found it' : 'Not found'}</span></button>` +

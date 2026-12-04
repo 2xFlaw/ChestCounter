@@ -1121,6 +1121,17 @@ export const EXTRA=[
  tr:"Haftalık ödüller",
  ja:"毎週の報酬"
 }],
+["Treasure ends in",{
+ es:"El tesoro termina en",
+ pt:"O tesouro termina em",
+ ru:"Сокровища до конца:",
+ fr:"Fin du trésor dans",
+ de:"Schätze enden in",
+ it:"Il tesoro finisce tra",
+ pl:"Skarby kończą się za",
+ tr:"Hazinenin bitmesine kalan",
+ ja:"宝の終了まで"
+}],
 ["Resets in",{
  es:"Se reinicia en",
  pt:"Reinicia em",
@@ -1627,16 +1638,16 @@ export const EXTRA=[
  tr:"Herhangi bir altın araç: 1.563'te 1",
  ja:"いずれかのゴールド乗り物:1,563分の1"
 }],
-["Each item keeps its own odds (Gold Outfits 2x), but with five of each kind back, the chance of any one you still need adds up. The Golden Week Treasure Hour on 28 November makes each Gold Outfit 15x (1 in 104,167) and each vehicle 10x (1 in 781). These are already counted in your odds.",{
- es:"Cada objeto mantiene sus propias probabilidades (atuendos dorados 2x), pero con cinco de cada tipo de vuelta, la probabilidad de cualquiera que aún te falte se suma. La Hora del Tesoro de la Semana Dorada del 28 de noviembre pone cada atuendo dorado a 15x (1 entre 104.167) y cada vehículo a 10x (1 entre 781). Ya está incluido en tus probabilidades.",
- pt:"Cada item mantém suas próprias chances (trajes dourados 2x), mas com cinco de cada tipo de volta, a chance de qualquer um que ainda falta se soma. A Hora do Tesouro da Semana Dourada em 28 de novembro deixa cada traje dourado em 15x (1 em 104.167) e cada veículo em 10x (1 em 781). Isso já está nas suas chances.",
- ru:"У каждого предмета свои шансы (золотые костюмы 2x), но раз вернулись по пять предметов каждого типа, шанс получить любой ещё не найденный складывается. Час сокровищ Золотой недели 28 ноября даёт каждому золотому костюму 15x (1 из 104 167) и каждому транспорту 10x (1 из 781). Это уже учтено в ваших шансах.",
- fr:"Chaque objet garde ses propres chances (tenues dorées 2x), mais avec cinq objets de chaque type de retour, la chance d'obtenir n'importe lequel qu'il vous manque s'additionne. L'Heure du trésor de la Semaine dorée du 28 novembre met chaque tenue dorée à 15x (1 sur 104 167) et chaque véhicule à 10x (1 sur 781). C'est déjà compté dans vos chances.",
- de:"Jeder Gegenstand behält seine eigene Chance (Goldoutfits 2x), aber da von jeder Art fünf zurück sind, addiert sich die Chance auf einen, der dir noch fehlt. Die Schatzstunde der Goldenen Woche am 28. November macht jedes Goldoutfit 15x (1 zu 104.167) und jedes Fahrzeug 10x (1 zu 781). Das ist in deinen Chancen schon eingerechnet.",
- it:"Ogni oggetto mantiene le sue probabilità (outfit dorati 2x), ma con cinque oggetti di ogni tipo di ritorno, la probabilità di uno qualsiasi che ti manca si somma. L'Ora del Tesoro della Settimana d'oro del 28 novembre porta ogni outfit dorato a 15x (1 su 104.167) e ogni veicolo a 10x (1 su 781). È già incluso nelle tue probabilità.",
- pl:"Każdy przedmiot ma własne szanse (złote stroje 2x), ale skoro wraca po pięć przedmiotów każdego rodzaju, szansa na dowolny, którego jeszcze nie masz, się sumuje. Godzina Skarbów Złotego Tygodnia 28 listopada daje każdemu złotemu strojowi 15x (1 na 104 167) i każdemu pojazdowi 10x (1 na 781). To już jest wliczone w twoje szanse.",
- tr:"Her eşya kendi oranını korur (altın kıyafetler 2x), ama her türden beşi geri döndüğü için henüz bulmadığın herhangi birinin şansı toplanır. 28 Kasım'daki Altın Hafta Hazine Saati her altın kıyafeti 15x (104.167'de 1) ve her aracı 10x (781'de 1) yapar. Bunlar oranlarına zaten dahil.",
- ja:"各アイテムの確率はそのまま(ゴールドスキンは2倍)ですが、各種類5つずつ復活するため、まだ持っていないいずれかを引く確率は合算されます。11月28日のゴールデンウィークのトレジャーアワーでは各ゴールドスキンが15倍(104,167分の1)、各乗り物が10倍(781分の1)になります。これはすでに確率に含まれています。"
+["Each item keeps its own odds (Gold Outfits 2x), but with five of each kind back, the chance of any one you still need adds up. The bonus Treasure Hour on 4 December (Gold Outfits 30x, Pirate Shop 3x) and the final one on 5 December (Gold Outfits 20x, Pirate Shop 10x, vehicles 10x) are already counted in your odds.",{
+ es:"Cada objeto mantiene sus propias probabilidades (atuendos dorados 2x), pero con cinco de cada tipo de vuelta, la probabilidad de cualquiera que aún te falte se suma. La Hora del Tesoro extra del 4 de diciembre (atuendos dorados 30x, tienda pirata 3x) y la última del 5 de diciembre (atuendos dorados 20x, tienda pirata 10x, vehículos 10x) ya están incluidas en tus probabilidades.",
+ pt:"Cada item mantém suas próprias chances (trajes dourados 2x), mas com cinco de cada tipo de volta, a chance de qualquer um que ainda falta se soma. A Hora do Tesouro bônus de 4 de dezembro (trajes dourados 30x, loja pirata 3x) e a última, de 5 de dezembro (trajes dourados 20x, loja pirata 10x, veículos 10x), já estão nas suas chances.",
+ ru:"У каждого предмета свои шансы (золотые костюмы 2x), но раз вернулись по пять предметов каждого типа, шанс получить любой ещё не найденный складывается. Бонусный Час сокровищ 4 декабря (золотые костюмы 30x, пиратский магазин 3x) и последний 5 декабря (золотые костюмы 20x, пиратский магазин 10x, транспорт 10x) уже учтены в ваших шансах.",
+ fr:"Chaque objet garde ses propres chances (tenues dorées 2x), mais avec cinq objets de chaque type de retour, la chance d'obtenir n'importe lequel qu'il vous manque s'additionne. L'Heure du trésor bonus du 4 décembre (tenues dorées 30x, boutique pirate 3x) et la dernière du 5 décembre (tenues dorées 20x, boutique pirate 10x, véhicules 10x) sont déjà comptées dans vos chances.",
+ de:"Jeder Gegenstand behält seine eigene Chance (Goldoutfits 2x), aber da von jeder Art fünf zurück sind, addiert sich die Chance auf einen, der dir noch fehlt. Die Bonus-Schatzstunde am 4. Dezember (Goldoutfits 30x, Piratenshop 3x) und die letzte am 5. Dezember (Goldoutfits 20x, Piratenshop 10x, Fahrzeuge 10x) sind in deinen Chancen schon eingerechnet.",
+ it:"Ogni oggetto mantiene le sue probabilità (outfit dorati 2x), ma con cinque oggetti di ogni tipo di ritorno, la probabilità di uno qualsiasi che ti manca si somma. L'Ora del Tesoro bonus del 4 dicembre (outfit dorati 30x, negozio pirata 3x) e l'ultima del 5 dicembre (outfit dorati 20x, negozio pirata 10x, veicoli 10x) sono già incluse nelle tue probabilità.",
+ pl:"Każdy przedmiot ma własne szanse (złote stroje 2x), ale skoro wraca po pięć przedmiotów każdego rodzaju, szansa na dowolny, którego jeszcze nie masz, się sumuje. Dodatkowa Godzina Skarbów 4 grudnia (złote stroje 30x, sklep piracki 3x) i ostatnia 5 grudnia (złote stroje 20x, sklep piracki 10x, pojazdy 10x) są już wliczone w twoje szanse.",
+ tr:"Her eşya kendi oranını korur (altın kıyafetler 2x), ama her türden beşi geri döndüğü için henüz bulmadığın herhangi birinin şansı toplanır. 4 Aralık'taki bonus Hazine Saati (altın kıyafetler 30x, korsan dükkânı 3x) ve 5 Aralık'taki son Hazine Saati (altın kıyafetler 20x, korsan dükkânı 10x, araçlar 10x) oranlarına zaten dahil.",
+ ja:"各アイテムの確率はそのまま(ゴールドスキンは2倍)ですが、各種類5つずつ復活するため、まだ持っていないいずれかを引く確率は合算されます。12月4日のボーナストレジャーアワー(ゴールドスキン30倍、海賊ショップ3倍)と12月5日の最後のトレジャーアワー(ゴールドスキン20倍、海賊ショップ10倍、乗り物10倍)は、すでに確率に含まれています。"
 }],
 ["Gold Outfit or Pirate Token",{
  es:"Atuendo dorado o ficha pirata",
