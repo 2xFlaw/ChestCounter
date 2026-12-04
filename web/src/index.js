@@ -34,7 +34,10 @@ function alternates(origin, path) {
  const link = (hreflang, href) => `<link rel="alternate" hreflang="${hreflang}" href="${origin}${href}">`;
  return LANGS.map(l => link(l, l === 'en' ? page : '/' + l + page)).join('') + link('x-default', page);
 }
-export default {
+const PUBLIC_API=new Set(['/api/leaderboard','/api/community','/api/treasure-hours']);
+const PUBLIC_TTL=300;
+const FILLING=new WeakSet();
+const handler = {
  async fetch(req,env){
   const url=new URL(req.url);
   let request=req,path=url.pathname,lang=null,tag=null;
@@ -48,6 +51,15 @@ export default {
   }else if(req.method==='GET'&&adPages.has(url.pathname)&&!hasChoice(req)&&!BOTS.test(req.headers.get('user-agent')||'')){
    const guess=guessLanguage(req);
    if(guess!=='en')return new Response(null,{status:302,headers:{location:'/'+guess+(url.pathname==='/index.html'?'/':url.pathname)+url.search,'cache-control':'no-store',vary:'Cookie, Accept-Language'}});
+  }
+  // Public totals reread every match, so they are shared from the edge cache for a few minutes
+  // to stay within the database's daily read limit.
+  if(req.method==='GET'&&PUBLIC_API.has(url.pathname)&&!FILLING.has(req)&&typeof caches!=='undefined'){
+   const key=new Request('https://cache.chestcounter.internal'+url.pathname+'?'+[...url.searchParams].filter(([k])=>k==='sort').map(([k,v])=>k+'='+v).join('&'));
+   try{const hit=await caches.default.match(key);if(hit)return hit;}catch{}
+   const inner=new Request(req.url,{method:'GET'});FILLING.add(inner);const fresh=await handler.fetch(inner,env);
+   if(fresh.status===200){const body=await fresh.text();const out=new Response(body,{status:200,headers:{'content-type':'application/json','cache-control':'public, max-age='+PUBLIC_TTL}});try{await caches.default.put(key,out.clone());}catch{}return out;}
+   return fresh;
   }
   if(url.pathname.startsWith('/api/')){
    try{await seedTreasureHours(env);}catch{}
@@ -88,3 +100,4 @@ export default {
   return rewriter.transform(output);
  }
 };
+export default handler;

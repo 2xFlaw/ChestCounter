@@ -245,7 +245,7 @@ export default {
 
       return bad("Not found", 404);
     } catch (e) {
-      return J({ error: "Server error", detail: String(e && e.message || e).slice(0, 160) }, 500);
+      return bad("Server error", 500);
     }
   },
 };
