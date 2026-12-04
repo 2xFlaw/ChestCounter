@@ -656,7 +656,10 @@ internal sealed class HuntBoard : Control
         var golden = TreasureHours.IsGoldenWeek(now);
         if (golden)
         {
-            line = HuntText.T("GOLDEN WEEK: every treasure reward is back") + "   \u00b7   " + line;
+            // The season (and every treasure) ends at the end event, before the weekly reset.
+            var end = TreasureHours.GoldenWeekEndUtc - now;
+            line = HuntText.T("GOLDEN WEEK: every treasure reward is back") + "   \u00b7   " +
+                HuntText.F("Treasure ends in {0}d {1:00}h {2:00}m {3:00}s", end.Days, end.Hours, end.Minutes, end.Seconds);
         }
         Text(g, line, _smallBold, golden ? Gold : Theme.Muted, new RectangleF(Pad, _subTop, Width - Pad * 2 - 260 * s, _subH), TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
 

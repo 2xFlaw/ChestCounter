@@ -468,6 +468,8 @@ internal sealed class GoalPanel : Control
 [SupportedOSPlatform("windows")]
 internal sealed class PlannerPanel : Control
 {
+    /// <summary>Golden Week multiplier of the prize, so the label shows the boost against the normal odds (as announced).</summary>
+    public double ShownFactor { get; set; } = 1;
     public sealed record Vm(string Status, bool Live, string WindowText, string PrizeName, double Chance, double Den, double Boost, bool Unknown);
 
     public static readonly int[] Options = { 25, 50, 100, 200, 400 };
@@ -625,7 +627,7 @@ internal sealed class PlannerPanel : Control
             ChanceText.Draw(g, WeeklyChanceMore.T("Pick a number to see what it adds"), _sub, new Rectangle(x1, 102, block * 2 + 26, 18), Theme.Muted);
             if (vm.Boost > 1)
             {
-                ChanceText.Draw(g, Fonts.Track(WeeklyChanceMore.F("TREASURE HOUR {0:0.#}\u00d7", vm.Boost)), _label, new Rectangle(x2, 52, block, 18), Theme.Amber);
+                ChanceText.Draw(g, Fonts.Track(WeeklyChanceMore.F("TREASURE HOUR {0:0.#}\u00d7", vm.Boost * ShownFactor)), _label, new Rectangle(x2, 52, block, 18), Theme.Amber);
                 // Two lines allowed: long in most languages.
                 TextRenderer.DrawText(g, WeeklyChanceMore.T("Boosted chests count automatically"), _sub, new Rectangle(x2, 72, block, 44), Theme.Amber,
                     TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
@@ -1260,6 +1262,7 @@ public sealed class WeeklyChancesForm : Form
             var status = snap.Live != null ? "LIVE NOW" : snap.Next != null ? "NEXT TREASURE HOUR" : "NO MORE TREASURE HOURS";
             var text = window == null ? "" : Range(window);
             _planner.Visible = true;
+            _planner.ShownFactor = TreasureHours.Golden(DateTime.UtcNow, goal.Key);
             _planner.SetState(
                 new PlannerPanel.Vm(status, snap.Live != null, text, goal.Name, goal.Chance, goal.Den, WeeklyChanceModel.BoostFor(window, goal.Key) / (window == null ? 1 : TreasureHours.Golden(window.StartUtc, goal.Key)), unknown),
                 _plan);
