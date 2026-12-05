@@ -4,9 +4,9 @@
 const BOOSTS = { gold: 7.5, shop: 1.5, vehicle: 10 };
 const GOLDEN_HOUR = { gold: 15, shop: 1.5, vehicle: 10 };
 // Golden Week finale (Epic, Dec 4): a 3-hour bonus Treasure Hour tonight (Gold Outfit 30x, Pirate Shop 3x, vehicles
-// not boosted) and the final Treasure Hour on Dec 5 (Gold Outfit 20x, Pirate Shop 10x, Vehicle & Decal 10x).
+// not boosted) and the final Treasure Hour on Dec 5 (Gold Outfit 30x, raised from 20x on Dec 5, Pirate Shop 10x, Vehicle & Decal 10x).
 const BONUS_HOUR = { gold: 30, shop: 3, vehicle: 1 };
-const FINAL_HOUR = { gold: 20, shop: 10, vehicle: 10 };
+const FINAL_HOUR = { gold: 30, shop: 10, vehicle: 10 };
 const WINDOWS = [
   { start: '2026-11-21T19:00:00.000Z', end: '2026-11-21T21:00:00.000Z' },
   { start: '2026-11-22T02:00:00.000Z', end: '2026-11-22T04:00:00.000Z' },

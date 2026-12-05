@@ -85,7 +85,7 @@ if (GW && now < gwE && now >= gwS - 14 * 864e5) {
   const on = now >= gwS;
   $('#gw').innerHTML = `<section><div class='card gwb'><div class='gwt'><span class='lbl'>Golden Week</span><span class='chip amber'>${on ? 'Live now' : 'Starts 28 November'}</span></div>` +
     `<div class='gwl'><span>Every treasure reward is back</span><span>Each Gold Outfit 2x (1 in 781,250)</span><span>Any Gold Vehicle 1 in 1,563</span><span>2x Sprite Dust and Sprite XP</span></div>` +
-    `<div class='muted'>Each item keeps its own odds (Gold Outfits 2x), but with five of each kind back, the chance of any one you still need adds up. The bonus Treasure Hour on 4 December (Gold Outfits 30x, Pirate Shop 3x) and the final one on 5 December (Gold Outfits 20x, Pirate Shop 10x, vehicles 10x) are already counted in your odds.</div></div></section>`;
+    `<div class='muted'>Each item keeps its own odds (Gold Outfits 2x), but with five of each kind back, the chance of any one you still need adds up. The bonus Treasure Hour on 4 December (Gold Outfits 30x, Pirate Shop 3x) and the final one on 5 December (Gold Outfits 30x, Pirate Shop 10x, vehicles 10x) are already counted in your odds.</div></div></section>`;
 }
 $('#chips').innerHTML = `<span class='chip'>Profile ${esc(L.profile)}</span><span class='chip mute'>${n0(L.chests)} chests this week</span>` + (live ? `<span class='chip amber'>Treasure Hour live</span>` : '') + (W.length ? '' : `<span class='chip mute'>No Treasure Hour schedule loaded</span>`);
 
