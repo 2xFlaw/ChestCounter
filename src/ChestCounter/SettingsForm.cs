@@ -272,7 +272,7 @@ public sealed class SettingsForm : Form
         y = obsCard.Bottom + Gap;
 
         // Overlay look, personal chest goal and the overlay shortcuts.
-        var look = AddCard(RightX, y, ColW, Math.Max(leftBottom - y, 226));
+        var look = AddCard(RightX, y, ColW, Math.Max(leftBottom - y, 248));
         CardTitle(look, L.T("Overlay y objetivo", "Overlay & goal"));
         var apOpacity = Math.Clamp(config.OverlayOpacity, 40, 100);
         var apGoal = Math.Max(0, config.ChestGoal);
@@ -313,6 +313,8 @@ public sealed class SettingsForm : Form
         Lbl(look, L.T("Atajos del overlay", "Overlay shortcuts"), 8.5f, FontStyle.Regular, Theme.Muted, new Point(16, shortcutsTop), new Size(ColW - 32, 18));
         LblF(look, L.T("Ctrl+Mayús+O mostrar · L fijar · K compacto", "Ctrl+Shift+O show · L lock · K compact"),
             Fonts.Semi(9f), Theme.Ink, new Point(16, shortcutsTop + 18), new Size(ColW - 32, 20));
+        Lbl(look, L.T("Usa Pantalla completa en ventana en Fortnite para ver el overlay", "Use Windowed Fullscreen in Fortnite to see the overlay"),
+            8.5f, FontStyle.Regular, Theme.Amber, new Point(16, shortcutsTop + 42), new Size(ColW - 32, 18));
         var apReset = new PillButton { Text = L.T("Restablecer posición", "Reset position"), Location = new Point(ColW - 16 - 140, 10), Size = new Size(140, 28), Radius = 10, Font = Fonts.Semi(8.5f) };
         apReset.Click += (_, _) => NativeOverlay.ResetPosition();
         look.Controls.Add(apReset);
