@@ -71,8 +71,8 @@ public static class TreasureHours
         // Golden Week finale (Epic, Dec 4). Bonus Treasure Hour, Dec 4 23:00 to Dec 5 02:00 UTC: Gold Outfit 30x
         // (1 in 52,083 each), Pirate Shop 3x (1 in 45,833), vehicles not boosted.
         [new DateTime(2026, 12, 4, 23, 0, 0, DateTimeKind.Utc)] = (30, 3, 1),
-        // Final Treasure Hour, Dec 5 16:20 to 18:20 UTC: Gold Outfit 20x, Pirate Shop 10x (1 in 13,750), Vehicle 10x.
-        [new DateTime(2026, 12, 5, 16, 20, 0, DateTimeKind.Utc)] = (20, 10, 10),
+        // Final Treasure Hour, Dec 5 16:20 to 18:20 UTC: Gold Outfit 30x (raised from 20x on Dec 5), Pirate Shop 10x (1 in 13,750), Vehicle 10x.
+        [new DateTime(2026, 12, 5, 16, 20, 0, DateTimeKind.Utc)] = (30, 10, 10),
     };
 
     /// <summary>Announced Treasure Hours that are added to every odds file, so older files pick them up.</summary>
