@@ -296,6 +296,9 @@ public static class NativeOverlay
         }
 
         ApplyOpacity(_hwnd);
+        _winEvent = OnForeground;
+        _fgHook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, _winEvent, 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
+        _gameFocused = IsGame(GetForegroundWindow());
         ApplyLock(_hwnd, _locked, notify: false);
         Relayout(_hwnd);
         if (_visible)
@@ -325,6 +328,10 @@ public static class NativeOverlay
             {
                 // Lock button = normal client area (clickable); everywhere else = caption (drag to move).
                 // When locked the rest of the window is click-through so the game still receives the mouse.
+                if (_gameFocused)
+                {
+                    return (IntPtr)HTTRANSPARENT;
+                }
                 GetWindowRect(hwnd, out var wr);
                 var px = (short)((long)lParam & 0xFFFF) - wr.Left;
                 var py = (short)(((long)lParam >> 16) & 0xFFFF) - wr.Top;
@@ -336,7 +343,14 @@ public static class NativeOverlay
                 return (IntPtr)(_locked ? HTTRANSPARENT : HTCAPTION);
             }
 
+            case WM_MOUSEACTIVATE:
+                return (IntPtr)MA_NOACTIVATE;
+
             case WM_SETCURSOR:
+                if (_gameFocused)
+                {
+                    return (IntPtr)1; // never change the game's cursor
+                }
                 if (((long)lParam & 0xFFFF) == HTCLIENT)
                 {
                     SetCursor(LoadCursorW(IntPtr.Zero, IDC_HAND));
@@ -419,6 +433,11 @@ public static class NativeOverlay
                 return IntPtr.Zero;
 
             case WM_DESTROY:
+                if (_fgHook != IntPtr.Zero)
+                {
+                    UnhookWinEvent(_fgHook);
+                    _fgHook = IntPtr.Zero;
+                }
                 UnregisterHotKey(hwnd, 1);
                 UnregisterHotKey(hwnd, 2);
                 UnregisterHotKey(hwnd, 3);
@@ -428,11 +447,84 @@ public static class NativeOverlay
         return DefWindowProcW(hwnd, msg, wParam, lParam);
     }
 
+    // While Fortnite is the active window the overlay is fully click-through (WS_EX_TRANSPARENT): the game keeps
+    // every click and its hidden cursor, the overlay can never be grabbed and dragged by in-game mouse movement,
+    // and it never takes focus. It only becomes draggable again when you switch away from the game.
+    private static bool _gameFocused;
+    private static IntPtr _fgHook;
+    private static WinEventProc? _winEvent;
+    private static uint _gamePid;
+
+    private static void OnForeground(IntPtr hook, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
+    {
+        var game = IsGame(hwnd);
+        if (game == _gameFocused || _hwnd == IntPtr.Zero)
+        {
+            return;
+        }
+        _gameFocused = game;
+        UpdateClickThrough(_hwnd);
+    }
+
+    private static bool IsGame(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero)
+        {
+            return false;
+        }
+        GetWindowThreadProcessId(hwnd, out var pid);
+        if (pid == 0)
+        {
+            return false;
+        }
+        if (pid == _gamePid)
+        {
+            return true;
+        }
+        try
+        {
+            using var p = System.Diagnostics.Process.GetProcessById((int)pid);
+            if (p.ProcessName.StartsWith("FortniteClient", StringComparison.OrdinalIgnoreCase))
+            {
+                _gamePid = pid;
+                return true;
+            }
+        }
+        catch
+        {
+            // the process may already have exited
+        }
+        return false;
+    }
+
+    private static void UpdateClickThrough(IntPtr hwnd)
+    {
+        var ex = (long)GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        var want = _gameFocused ? ex | WS_EX_TRANSPARENT : ex & ~(long)WS_EX_TRANSPARENT;
+        if (want != ex)
+        {
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, (IntPtr)want);
+            SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+        }
+    }
+
+    private delegate void WinEventProc(IntPtr hook, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
+    private const uint EVENT_SYSTEM_FOREGROUND = 0x0003, WINEVENT_OUTOFCONTEXT = 0x0000, WINEVENT_SKIPOWNPROCESS = 0x0002;
+    private const uint WS_EX_TRANSPARENT = 0x00000020, SWP_NOZORDER = 0x4, SWP_NOOWNERZORDER = 0x200, WM_MOUSEACTIVATE = 0x0021;
+    private const int GWL_EXSTYLE = -20, MA_NOACTIVATE = 3;
+    [DllImport("user32.dll")] private static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr module, WinEventProc proc, uint pid, uint thread, uint flags);
+    [DllImport("user32.dll")] private static extern bool UnhookWinEvent(IntPtr hook);
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+    [DllImport("user32.dll")] private static extern IntPtr GetWindowLongPtrW(IntPtr hwnd, int index);
+    [DllImport("user32.dll")] private static extern IntPtr SetWindowLongPtrW(IntPtr hwnd, int index, IntPtr value);
+
     /// <summary>Locked: click-through except the lock button (HTTRANSPARENT in WM_NCHITTEST). Unlocked: drag to move.</summary>
     private static void ApplyLock(IntPtr hwnd, bool locked, bool notify)
     {
         _locked = locked;
-        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+        UpdateClickThrough(hwnd);
         InvalidateRect(hwnd, IntPtr.Zero, true);
 
         if (notify)
@@ -573,7 +665,7 @@ public static class NativeOverlay
                 nx = Math.Max(work.Left, Math.Min(nx, work.Right - w0));
                 ny = Math.Max(work.Top, Math.Min(ny, work.Bottom - h));
             }
-            SetWindowPos(hwnd, HWND_TOPMOST, nx, ny, w0, h, SWP_NOACTIVATE);
+            SetWindowPos(hwnd, IntPtr.Zero, nx, ny, w0, h, SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOOWNERZORDER);
             SetWindowRgn(hwnd, CreateRoundRectRgn(0, 0, w0 + 1, h + 1, S(16), S(16)), true); // window owns the region
             if (nx != cur.Left || ny != cur.Top)
             {
